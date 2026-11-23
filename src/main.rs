@@ -93,6 +93,7 @@ async fn main() -> anyhow::Result<()> {
 
     let failed_pages: Mutex<Vec<String>> = Mutex::new(Vec::new());
     let total_no_image = AtomicU32::new(0);
+    let empty_docs: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
     for (doc_idx, doc_url) in doc_links.iter().enumerate() {
         let doc_num = doc_idx + 1;
@@ -164,6 +165,13 @@ async fn main() -> anyhow::Result<()> {
                 .collect()
                 .await;
 
+            if results.iter().all(|r| *r == PageResult::NoImage) {
+                eprintln!("[{doc_num}/{total_docs}] No zoomable image for any page of {doc_name}, skipping");
+                empty_docs.lock().unwrap().push(doc_name.clone());
+                doc_ok = true;
+                break;
+            }
+
             let has_real_failures = results.contains(&PageResult::Failed);
             if !has_real_failures {
                 println!("Completed {doc_name} ({total_pages} pages)");
@@ -222,6 +230,13 @@ async fn main() -> anyhow::Result<()> {
     if !failed_pages.is_empty() {
         for p in &failed_pages {
             eprintln!("  {p}");
+        }
+    }
+    let empty_docs = empty_docs.into_inner().unwrap();
+    if !empty_docs.is_empty() {
+        eprintln!("Documents without any zoomable image (nothing downloaded):");
+        for d in &empty_docs {
+            eprintln!("  {d}");
         }
     }
     Ok(())

@@ -69,11 +69,6 @@ pub async fn fetch_pages_for_doc(relative_url: &str) -> Result<Vec<(String, Stri
 
 /// Build the DZI URL for a given document and page.
 pub fn build_dzi_url(doc: &str, page: &str) -> String {
-    let doc = if doc == "Ts-309" {
-        "Ts-309-Stonborough"
-    } else {
-        doc
-    };
     format!(
         "http://www.wittgensteinsource.org/fcgi-bin/iipsrv.fcgi\
          ?DeepZoom=/var/www/wab/web/uploads/flexip_viewer_images/iip/\
